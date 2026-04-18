@@ -85,7 +85,7 @@ shipkit/
 - [x] Monorepo scaffold
 - [x] packages/types — all shared TypeScript interfaces + Zod schemas (Issue, Fix, Payload, Scan, User)
 - [x] packages/analyzer — secret scanner
-- [ ] packages/analyzer — AST rules (auth, errors, SQL)
+- [x] packages/analyzer — AST rules (auth, errors, SQL)
 - [ ] packages/analyzer — hallucinated package check
 - [ ] packages/analyzer — dep audit + config checks
 - [ ] apps/cli — scaffold + ingestion + framework detection
@@ -130,11 +130,17 @@ Then: [specific task for this session]
 
 ## Last Session (2026-04-17)
 
-Completed: `packages/analyzer` secret scanner — Section 4.1 of the technical architecture.
+Completed: `packages/analyzer` AST rules — Section 4.2 of the technical architecture.
 
-Three files implemented with full TDD (red → green): `patterns.ts` (120 regex patterns covering OpenAI, Anthropic, Stripe, AWS, GCP, GitHub, GitLab, Slack, Discord, SendGrid, Mailgun, Twilio, MongoDB/Postgres/Redis URIs, private keys, JWT, Shopify, Notion, Linear, Planetscale, generic hardcoded credential assignments, and more — each tagged `high`/`medium` confidence), `entropy.ts` (Shannon entropy function + `findHighEntropyStrings` that flags strings > 4.5 entropy and > 20 chars in variable assignments), and `scanner.ts` (`scanForSecrets(repoPath)` that walks the file tree, skips node_modules/lockfiles/*.min.js/*.map/>200 KB, and returns `StaticFinding[]`).
+Six files implemented with full TDD (red → green):
+- `ast/parser.ts` — `parseSource(filePath, source)` wrapping `@typescript-eslint/typescript-estree`. Enables JSX for `.tsx`/`.jsx`. Returns `null` on parse errors (logs + skips, never crashes).
+- `ast/visitor.ts` — `walkAST(node, visitor)` depth-first traversal, `containsCallTo(node, names[])` helper, `isInsideTryCatch(target, root)` helper using parent-map construction.
+- `ast/rules/auth.ts` — `checkMissingAuth`: flags Next.js App Router route handlers (files matching `**/route.{ts,js}`) exporting GET/POST/PUT/PATCH/DELETE without calling any AUTH_CALL_PATTERNS function. Supports both `export async function GET` and `export const GET = async () =>` forms.
+- `ast/rules/errors.ts` — `checkUnhandledRejections`: flags `.then()` without `.catch()` (using parent-node inspection) and `await` outside try/catch.
+- `ast/rules/sql.ts` — `checkRawSQL`: flags interpolated template literals containing SQL keywords passed to known DB query methods (`db.query`, `pool.execute`, etc.).
+- `ast/index.ts` — `runASTAnalysis(repoPath)` that walks the repo, applies all three rules per eligible `.ts/.tsx/.js/.jsx` file.
 
-73 tests pass across 3 test suites. Added Vitest to the analyzer package.
+88 tests pass across 6 test suites (73 prior + 15 new).
 
 ## On every session end, do this automatically:
 1. Update the Current Status checklist in this file
