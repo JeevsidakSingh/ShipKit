@@ -41,6 +41,17 @@ Think: Google Lighthouse, but for deployment-readiness not performance.
 | Hosting web | Vercel |
 | Hosting worker | Railway |
 
+## Coding Rules (follow on every task)
+
+- TypeScript strict mode everywhere — no `any`, no implicit returns
+- Every function gets a JSDoc comment with @param and @returns
+- Zod for all external input validation (API payloads, CLI args, LLM responses)
+- No full file contents in ScanPayload — snippets only, max 800 chars each
+- All secrets via environment variables — never hardcoded (we are the irony police)
+- **Write unit tests for every function before marking a phase complete**
+- **Do not commit or mark a phase done until `pnpm test` passes**
+- When generating a fix patch: always run `git apply --check` before presenting it
+
 ## Monorepo Structure
 
 ```
@@ -118,7 +129,8 @@ Then: [specific task for this session]
 
 ## Last Session (2026-04-17)
 
-Completed: Monorepo scaffold — turbo.json, pnpm-workspace.yaml, root tsconfig.json, root package.json, package.json + tsconfig.json for all 6 packages/apps (types, analyzer, report, cli, worker, web). Stubbed src/index.ts entry points with Phase markers. Created semgrep/ directory stubs and .gitignore.
+Completed: Monorepo scaffold verified — `pnpm install && pnpm turbo build` passes 6/6 tasks with zero errors.
+Fixes applied: turbo.json `pipeline` → `tasks` (Turbo 2.0 rename); explicit `Express` type annotation on worker `app` export to satisfy TS strict portability check. Next.js auto-patched `apps/web/tsconfig.json` with `allowJs`, `noEmit`, `isolatedModules` (expected Next.js 14 behaviour).
 
 No new architecture decisions.
 
