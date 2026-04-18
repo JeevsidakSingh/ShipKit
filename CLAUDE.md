@@ -83,6 +83,7 @@ shipkit/
 > Update this section at the end of every session.
 
 - [x] Monorepo scaffold
+- [x] packages/types — all shared TypeScript interfaces + Zod schemas (Issue, Fix, Payload, Scan, User)
 - [ ] packages/analyzer — secret scanner
 - [ ] packages/analyzer — AST rules (auth, errors, SQL)
 - [ ] packages/analyzer — hallucinated package check
@@ -129,10 +130,9 @@ Then: [specific task for this session]
 
 ## Last Session (2026-04-17)
 
-Completed: Monorepo scaffold verified — `pnpm install && pnpm turbo build` passes 6/6 tasks with zero errors.
-Fixes applied: turbo.json `pipeline` → `tasks` (Turbo 2.0 rename); explicit `Express` type annotation on worker `app` export to satisfy TS strict portability check. Next.js auto-patched `apps/web/tsconfig.json` with `allowJs`, `noEmit`, `isolatedModules` (expected Next.js 14 behaviour).
+Completed: `packages/types` fully implemented — all shared TypeScript interfaces and Zod schemas for Issue, Fix, ScanPayload, ScanResult, and User/Plan. Schemas match Section 05 of the technical architecture doc. Added Zod + Vitest to the package; 28 tests pass, `tsc --noEmit` clean.
 
-No new architecture decisions.
+New types added (over the scaffold): `FrameworkType`, `CodeSnippet`, `StaticFinding`, `ScanStatus`, `ScoreGrade`, `ScanScore`, `Plan`, `User` — all Zod-inferred with JSDoc field annotations and 800-char snippet constraints enforced at the schema level.
 
 ## On every session end, do this automatically:
 1. Update the Current Status checklist in this file
