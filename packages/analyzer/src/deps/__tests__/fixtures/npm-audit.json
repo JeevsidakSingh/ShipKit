@@ -1,0 +1,53 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "lodash": {
+      "name": "lodash",
+      "severity": "critical",
+      "isDirect": true,
+      "via": ["lodash"],
+      "effects": [],
+      "range": "<4.17.21",
+      "nodes": ["node_modules/lodash"],
+      "fixAvailable": true
+    },
+    "express": {
+      "name": "express",
+      "severity": "high",
+      "isDirect": true,
+      "via": ["qs"],
+      "effects": [],
+      "range": "<4.17.3",
+      "nodes": ["node_modules/express"],
+      "fixAvailable": true
+    },
+    "chalk": {
+      "name": "chalk",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": ["ansi-styles"],
+      "effects": [],
+      "range": "<4.0.0",
+      "nodes": ["node_modules/chalk"],
+      "fixAvailable": true
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "critical": 1,
+      "high": 1,
+      "moderate": 1,
+      "low": 0,
+      "info": 0,
+      "total": 3
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 5,
+      "optional": 0,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 15
+    }
+  }
+}

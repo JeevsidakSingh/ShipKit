@@ -86,8 +86,9 @@ shipkit/
 - [x] packages/types — all shared TypeScript interfaces + Zod schemas (Issue, Fix, Payload, Scan, User)
 - [x] packages/analyzer — secret scanner
 - [x] packages/analyzer — AST rules (auth, errors, SQL)
-- [ ] packages/analyzer — hallucinated package check
-- [ ] packages/analyzer — dep audit + config checks
+- [x] packages/analyzer — hallucinated package check
+- [x] packages/analyzer — dep audit (vulnerable deps + missing lockfile)
+- [ ] packages/analyzer — config checks
 - [ ] apps/cli — scaffold + ingestion + framework detection
 - [ ] apps/cli — payload builder + terminal output
 - [ ] apps/worker — Express scaffold + Bull queue
@@ -127,6 +128,18 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-18)
+
+Completed: `packages/analyzer` dep analyzers — hallucinated package check + dep audit.
+
+Four files implemented with full TDD (red → green):
+- `deps/hallucinated.ts` — `checkHallucinatedPackages(packageJsonPath)`: reads package.json, batches 10 concurrent npm registry GETs, 3s timeout via `AbortSignal.timeout`, 404 → critical finding, timeout → silent skip.
+- `deps/audit.ts` — `checkVulnerableDeps(repoPath)`: checks for `package-lock.json` (missing → high finding), runs `npm audit --json` subprocess, maps critical→high / high→medium, ignores moderate+.
+- `deps/__tests__/hallucinated.test.ts` — 5 tests covering real pkg, fake pkg, timeout, devDeps, empty deps.
+- `deps/__tests__/audit.test.ts` — 5 tests using fixture JSON (`fixtures/npm-audit.json`) covering missing lockfile, severity mapping, ignoring moderate, and subprocess failure.
+
+98 tests pass across 8 test suites (88 prior + 10 new).
 
 ## Last Session (2026-04-17)
 
