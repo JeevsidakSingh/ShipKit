@@ -1,5 +1,3 @@
-// Score computation + report rendering entry point
-// Implementation in Phase 3
-
-export { computeScore } from './score.js';
-export { renderReport } from './render.js';
+export { computeScore, scoreToGrade, scoreToTrafficLight, SEVERITY_WEIGHTS, CATEGORY_WEIGHTS } from './score.js';
+export { renderReportJSON, renderReportHTML, renderReportMarkdown } from './render.js';
+export type { ScanInput } from './render.js';

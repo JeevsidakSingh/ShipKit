@@ -94,7 +94,7 @@ shipkit/
 - [ ] apps/worker — Express scaffold + Bull queue
 - [ ] apps/worker — LLM prompts (auth analysis)
 - [ ] apps/worker — LLM prompts (deployment + fix gen)
-- [ ] packages/report — score computation
+- [x] packages/report — score computation + report rendering
 - [ ] apps/web — scaffold
 - [ ] apps/web — landing page + scan form
 - [ ] apps/web — progress page (polling)
@@ -128,6 +128,19 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-18) — Session 3
+
+Completed: `packages/report` score computation + report rendering.
+
+Files implemented with full TDD (red → green):
+- `packages/types/src/issue.ts` — added `is_false_positive?: boolean` optional field (excluded from scoring).
+- `src/score.ts` — `computeScore(issues)`: weighted category deductions, 30-point per-category cap, critical issue hard-cap at 40. `scoreToGrade(score)`: A/B/C/D/F boundaries (90/75/60/45). `scoreToTrafficLight(score)`: returns `{ label, color }` (green/yellow/red).
+- `src/render.ts` — `renderReportJSON(scan, issues, fixes): ScanResult` (assembles full report with computed score + breakdown). `renderReportHTML(scan, issues, fixes): string` (minimal unstyled HTML). `renderReportMarkdown(scan, issues, fixes): string` (GitHub Action PR comment format).
+- `src/__tests__/score.test.ts` — 18 tests.
+- `src/__tests__/render.test.ts` — 17 tests.
+
+186 tests pass across 14 test suites (123 analyzer + 28 types + 35 report).
 
 ## Last Session (2026-04-18) — Session 2
 

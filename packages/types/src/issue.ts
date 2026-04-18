@@ -36,5 +36,7 @@ export const IssueSchema = z.object({
   snippet: z.string().max(800).optional(),
   /** Whether an automated fix can be generated for this issue */
   fixable: z.boolean(),
+  /** Whether this issue has been marked as a false positive (excluded from scoring) */
+  is_false_positive: z.boolean().optional(),
 });
 export type Issue = z.infer<typeof IssueSchema>;
