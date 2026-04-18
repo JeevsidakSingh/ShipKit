@@ -88,7 +88,7 @@ shipkit/
 - [x] packages/analyzer — AST rules (auth, errors, SQL)
 - [x] packages/analyzer — hallucinated package check
 - [x] packages/analyzer — dep audit (vulnerable deps + missing lockfile)
-- [ ] packages/analyzer — config checks
+- [x] packages/analyzer — config checks
 - [ ] apps/cli — scaffold + ingestion + framework detection
 - [ ] apps/cli — payload builder + terminal output
 - [ ] apps/worker — Express scaffold + Bull queue
@@ -129,7 +129,24 @@ Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
 
-## Last Session (2026-04-18)
+## Last Session (2026-04-18) — Session 2
+
+Completed: `packages/analyzer` config checks + ingestion + full analyzer wiring — Phase 1 complete.
+
+Files implemented with full TDD (red → green):
+- `config/env.ts` — `checkEnvConfig(repoPath)`: flags missing `.env.example` (medium), hardcoded localhost URLs in source (low), absent env-var validation lib (medium).
+- `config/deployment.ts` — `checkDeploymentConfig(repoPath, framework)`: flags missing deployment config file (high), missing health check (medium), missing build script (medium), missing start script (high).
+- `ingestion/detect.ts` — `detectFramework(repoPath)`: package.json + file-system heuristics → `nextjs-app | nextjs-pages | react-vite | express | sveltekit | unknown`.
+- `ingestion/clone.ts` — `cloneRepo(repoUrl, token?)`: shallow clone via simple-git, strips `.git`. `buildFileTree(repoPath)`: recursive walker excluding node_modules/build dirs.
+- `index.ts` (rewritten) — `runStaticAnalysis(repoPath)`: runs all 5 sub-analyzers in parallel via `Promise.all`, deduplicates findings, detects auth/db libs. Returns `StaticAnalysisResult`.
+- `config/__tests__/env.test.ts` — 6 tests.
+- `config/__tests__/deployment.test.ts` — 6 tests.
+- `ingestion/__tests__/detect.test.ts` — 8 tests.
+- `ingestion/__tests__/index.test.ts` — 5 tests.
+
+123 tests pass across 12 test suites.
+
+## Last Session (2026-04-18) — Session 1
 
 Completed: `packages/analyzer` dep analyzers — hallucinated package check + dep audit.
 
