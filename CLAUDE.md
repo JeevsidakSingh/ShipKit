@@ -90,6 +90,7 @@ shipkit/
 - [x] packages/analyzer — dep audit (vulnerable deps + missing lockfile)
 - [x] packages/analyzer — config checks
 - [x] apps/cli — scaffold + command structure (scan stub + login)
+- [x] apps/cli — repo ingestion (clone + file tree + framework detection + spinners)
 - [ ] apps/cli — payload builder + terminal output
 - [ ] apps/worker — Express scaffold + Bull queue
 - [ ] apps/worker — LLM prompts (auth analysis)
@@ -128,6 +129,21 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-18) — Session 5
+
+Completed: `apps/cli` repo ingestion — clone, file tree, framework detection, spinner output, error handling.
+
+Files implemented:
+- `apps/cli/src/ingestion/ingest.ts` — `isGitHubUrl()`, `getDirSizeBytes()`, `cloneWithTimeout()`, `IngestionError` class.
+- `apps/cli/src/commands/scan.ts` — `runScan()`: validates URL, clones with 30s timeout, size-guards at 200MB, builds file tree, detects framework. Ora spinners with `[N/5]` step prefix + elapsed time. Exits code 1 on all error paths.
+- `apps/cli/vitest.config.ts` + `apps/cli/package.json` — added vitest test runner.
+- `apps/cli/src/__tests__/ingestion/ingest.test.ts` — 11 tests for URL validation, size calculation, timeout.
+- `apps/cli/src/__tests__/commands/scan.test.ts` — 3 tests (valid URL succeeds, invalid URL exits 1, non-GitHub URL exits 1).
+- `packages/analyzer/src/index.ts` — re-exported `cloneRepo`, `buildFileTree`, `detectFramework`, `FrameworkType`.
+
+Total: 200 tests pass (14 new CLI + 123 analyzer + 35 report + 28 types).
+Note: `@shipkit/analyzer` `tsc` build has pre-existing Dirent type errors (unrelated to this session — tests pass fine).
 
 ## Last Session (2026-04-18) — Session 4
 

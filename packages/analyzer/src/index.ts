@@ -8,6 +8,10 @@ import { checkDeploymentConfig } from './config/deployment.js';
 import { checkVulnerableDeps } from './deps/audit.js';
 import { checkHallucinatedPackages } from './deps/hallucinated.js';
 import { detectFramework, type FrameworkType } from './ingestion/detect.js';
+import { cloneRepo, buildFileTree } from './ingestion/clone.js';
+
+export { cloneRepo, buildFileTree, detectFramework };
+export type { FrameworkType };
 
 const AUTH_LIBS = ['next-auth', '@auth/core', 'clerk', '@clerk/nextjs', 'lucia', 'passport'];
 const DB_LIBS = ['prisma', '@prisma/client', 'drizzle-orm', 'pg', 'mysql2', 'mongoose', 'typeorm'];
