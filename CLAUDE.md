@@ -89,7 +89,7 @@ shipkit/
 - [x] packages/analyzer — hallucinated package check
 - [x] packages/analyzer — dep audit (vulnerable deps + missing lockfile)
 - [x] packages/analyzer — config checks
-- [ ] apps/cli — scaffold + ingestion + framework detection
+- [x] apps/cli — scaffold + command structure (scan stub + login)
 - [ ] apps/cli — payload builder + terminal output
 - [ ] apps/worker — Express scaffold + Bull queue
 - [ ] apps/worker — LLM prompts (auth analysis)
@@ -128,6 +128,18 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-18) — Session 4
+
+Completed: `apps/cli` scaffold + command structure.
+
+Files implemented:
+- `apps/cli/src/config.ts` — `loadConfig()`: reads `~/.shipkit/config.json`, returns `{ apiKey: null }` if missing. `saveConfig(config)`: writes config, creates dir if absent.
+- `apps/cli/src/commands/scan.ts` — stub: prints "Scan starting..." and exits. Full impl in Phase 2b–2d.
+- `apps/cli/src/commands/login.ts` — opens `https://shipkit.dev/cli-auth` in system browser (cross-platform via `child_process`), prompts for token via stdin readline, saves to `~/.shipkit/config.json`, prints success message.
+- `apps/cli/src/index.ts` — wired `createScanCommand()` + `createLoginCommand()` via `commander`.
+
+Verification: `node dist/index.js --help` and `node dist/index.js scan --help` both print correct usage.
 
 ## Last Session (2026-04-18) — Session 3
 
