@@ -84,7 +84,7 @@ shipkit/
 
 - [x] Monorepo scaffold
 - [x] packages/types — all shared TypeScript interfaces + Zod schemas (Issue, Fix, Payload, Scan, User)
-- [ ] packages/analyzer — secret scanner
+- [x] packages/analyzer — secret scanner
 - [ ] packages/analyzer — AST rules (auth, errors, SQL)
 - [ ] packages/analyzer — hallucinated package check
 - [ ] packages/analyzer — dep audit + config checks
@@ -130,9 +130,11 @@ Then: [specific task for this session]
 
 ## Last Session (2026-04-17)
 
-Completed: `packages/types` fully implemented — all shared TypeScript interfaces and Zod schemas for Issue, Fix, ScanPayload, ScanResult, and User/Plan. Schemas match Section 05 of the technical architecture doc. Added Zod + Vitest to the package; 28 tests pass, `tsc --noEmit` clean.
+Completed: `packages/analyzer` secret scanner — Section 4.1 of the technical architecture.
 
-New types added (over the scaffold): `FrameworkType`, `CodeSnippet`, `StaticFinding`, `ScanStatus`, `ScoreGrade`, `ScanScore`, `Plan`, `User` — all Zod-inferred with JSDoc field annotations and 800-char snippet constraints enforced at the schema level.
+Three files implemented with full TDD (red → green): `patterns.ts` (120 regex patterns covering OpenAI, Anthropic, Stripe, AWS, GCP, GitHub, GitLab, Slack, Discord, SendGrid, Mailgun, Twilio, MongoDB/Postgres/Redis URIs, private keys, JWT, Shopify, Notion, Linear, Planetscale, generic hardcoded credential assignments, and more — each tagged `high`/`medium` confidence), `entropy.ts` (Shannon entropy function + `findHighEntropyStrings` that flags strings > 4.5 entropy and > 20 chars in variable assignments), and `scanner.ts` (`scanForSecrets(repoPath)` that walks the file tree, skips node_modules/lockfiles/*.min.js/*.map/>200 KB, and returns `StaticFinding[]`).
+
+73 tests pass across 3 test suites. Added Vitest to the analyzer package.
 
 ## On every session end, do this automatically:
 1. Update the Current Status checklist in this file
