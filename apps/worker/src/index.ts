@@ -1,18 +1,31 @@
-// Worker entry point — implementation in Phase 3
-import express, { type Express } from 'express';
+import express from 'express';
 import cors from 'cors';
+import 'dotenv/config';
+import { healthRouter } from './routes/health';
 
-export const app: Express = express();
+export const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+app.use('/health', healthRouter);
 
-// Routes wired up in Phase 3
+// Phase 3c: scan routes wired here
 // app.use('/api/v1/scan', scanRouter);
-// app.use('/health', healthRouter);
 
 const PORT = process.env['PORT'] ?? 3001;
 
-app.listen(PORT, () => {
-  console.log(`Worker listening on port ${PORT}`);
-});
+/**
+ * Registers the Bull job processor. Called only in production/dev,
+ * not during tests, to avoid unintended Redis connections.
+ */
+export function startWorker(): void {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('./jobs/analyze');
+}
+
+if (require.main === module) {
+  startWorker();
+  app.listen(PORT, () => {
+    console.log(`Worker listening on port ${PORT}`);
+  });
+}
