@@ -93,7 +93,7 @@ shipkit/
 - [x] apps/cli — repo ingestion (clone + file tree + framework detection + spinners)
 - [x] apps/cli — payload builder + terminal output
 - [x] apps/cli — terminal output renderer (renderScoreBanner, renderIssueList, renderStepProgress, renderFixPrompt, renderHTMLReport)
-- [ ] apps/worker — Express scaffold + Bull queue
+- [x] apps/worker — Express scaffold + Bull queue
 - [ ] apps/worker — LLM prompts (auth analysis)
 - [ ] apps/worker — LLM prompts (deployment + fix gen)
 - [x] packages/report — score computation + report rendering
@@ -130,6 +130,26 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 8
+
+Completed: `apps/worker` Express scaffold + Bull queue — Phase 3a complete.
+
+Files implemented:
+- `apps/worker/src/db/supabase.ts` — lazy Supabase client singleton (throws at call time via Proxy, not import time, so tests that mock the module don't need env vars).
+- `apps/worker/src/middleware/auth.ts` — `verifyApiKey`: reads `Authorization: Bearer <key>`, SHA-256 hashes it, queries Supabase `users` table, maps `scans_this_month` → `scansThisMonth`, attaches `req.user`. Includes global Express `Request` augmentation.
+- `apps/worker/src/middleware/quota.ts` — `checkQuota`: plan limits `{free:3, one_time:1, pro:9999, team:9999}`, 429 with `upgradeUrl` on breach.
+- `apps/worker/src/middleware/rateLimit.ts` — `rateLimit(endpoint)`: per-user sliding window via Redis INCR+EXPIRE (1-hour TTL). Fails open if Redis is unavailable.
+- `apps/worker/src/routes/health.ts` — `GET /health`: no auth, returns `{status, uptime, version}`.
+- `apps/worker/src/jobs/queue.ts` — Bull `scanQueue` backed by Upstash Redis; `addScanJob()` with 3 attempts + exponential backoff.
+- `apps/worker/src/jobs/analyze.ts` — processor stub that logs and marks complete (LLM logic Phase 3c-3d).
+- `apps/worker/src/index.ts` — Express app (`/health` route wired); `startWorker()` lazy-registers the processor (not called in tests to avoid Redis connections).
+- `apps/worker/vitest.config.ts` — vitest config.
+- `apps/worker/src/__tests__/health.test.ts` — 1 test (GET /health shape).
+- `apps/worker/src/__tests__/auth.test.ts` — 4 tests (missing header, non-Bearer, invalid key, valid key + req.user).
+- `apps/worker/src/__tests__/quota.test.ts` — 7 tests (all plan scenarios).
+
+Total: 243 tests pass (12 worker + 45 CLI + 123 analyzer + 35 report + 28 types).
 
 ## Last Session (2026-04-19) — Session 7
 
