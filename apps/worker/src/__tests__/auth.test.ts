@@ -80,4 +80,38 @@ describe('verifyApiKey', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((req as any).user).toEqual({ id: 'user-1', plan: 'pro', scansThisMonth: 5 });
   });
+
+  it('returns 503 when Supabase returns an unexpected error', async () => {
+    const mockSingle = vi.fn().mockResolvedValue({
+      data: null,
+      error: { code: 'NETWORK_ERROR', message: 'timeout' },
+    });
+    (supabase.from as ReturnType<typeof vi.fn>).mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({ single: mockSingle }),
+      }),
+    });
+    const { req, res, next } = mockReqResNext({ authorization: 'Bearer some-key' });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await verifyApiKey(req as any, res as any, next);
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 (not 503) when Supabase returns PGRST116 (no rows found)', async () => {
+    const mockSingle = vi.fn().mockResolvedValue({
+      data: null,
+      error: { code: 'PGRST116', message: 'no rows found' },
+    });
+    (supabase.from as ReturnType<typeof vi.fn>).mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({ single: mockSingle }),
+      }),
+    });
+    const { req, res, next } = mockReqResNext({ authorization: 'Bearer unknown-key' });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await verifyApiKey(req as any, res as any, next);
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(next).not.toHaveBeenCalled();
+  });
 });

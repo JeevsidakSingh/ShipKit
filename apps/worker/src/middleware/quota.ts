@@ -4,8 +4,8 @@ import type { RequestHandler } from 'express';
 const PLAN_LIMITS: Record<string, number> = {
   free: 3,
   one_time: 1,
-  pro: 9999,
-  team: 9999,
+  pro: Number.MAX_SAFE_INTEGER,
+  team: Number.MAX_SAFE_INTEGER,
 };
 
 /**

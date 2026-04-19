@@ -1,9 +1,10 @@
 import express from 'express';
+import type { Express } from 'express';
 import cors from 'cors';
 import 'dotenv/config';
 import { healthRouter } from './routes/health';
 
-export const app = express();
+export const app: Express = express();
 
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));

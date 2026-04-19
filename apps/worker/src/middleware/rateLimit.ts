@@ -17,7 +17,7 @@ let _redis: Redis | null = null;
  */
 function getRedis(): Redis {
   if (!_redis) {
-    _redis = new Redis(process.env['UPSTASH_REDIS_REST_URL'] ?? 'redis://localhost:6379', {
+    _redis = new Redis(process.env['UPSTASH_REDIS_URL'] ?? 'redis://localhost:6379', {
       password: process.env['UPSTASH_REDIS_REST_TOKEN'],
       tls: process.env['NODE_ENV'] === 'production' ? {} : undefined,
       lazyConnect: true,
@@ -44,11 +44,11 @@ export function rateLimit(endpoint: string): RequestHandler {
 
     try {
       const redis = getRedis();
-      const current = await redis.incr(key);
-      if (current === 1) {
-        // Set TTL only on first increment (1 hour window)
-        await redis.expire(key, 60 * 60);
-      }
+      const pipeline = redis.pipeline();
+      pipeline.incr(key);
+      pipeline.expire(key, 60 * 60);
+      const results = await pipeline.exec();
+      const current = (results?.[0]?.[1] as number) ?? 0;
       if (current > limit) {
         res.status(429).json({ error: 'Rate limit exceeded. Try again later.' });
         return;

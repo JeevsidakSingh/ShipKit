@@ -1,7 +1,7 @@
 import Queue from 'bull';
 import type { ScanPayload } from '@shipkit/types';
 
-const REDIS_URL = process.env['UPSTASH_REDIS_REST_URL'] ?? 'redis://localhost:6379';
+const REDIS_URL = process.env['UPSTASH_REDIS_URL'] ?? 'redis://localhost:6379';
 
 /** Data shape stored in each Bull job */
 export interface ScanJobData {
@@ -30,6 +30,6 @@ export async function addScanJob(
   await scanQueue.add('analyze', { payload, userId, plan }, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
-    removeOnComplete: false,
+    removeOnComplete: { count: 100 },
   });
 }

@@ -39,7 +39,7 @@ describe('checkQuota', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('allows pro user with 9000 scans (limit 9999)', () => {
+  it('allows pro user with 9000 scans (unlimited plan)', () => {
     const { req, res, next } = mockReqWithUser('pro', 9000);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     checkQuota(req as any, res as any, next);
@@ -55,15 +55,15 @@ describe('checkQuota', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('blocks team user at 9999 scans (at limit)', () => {
+  it('allows team user with 9999 scans (unlimited plan)', () => {
     const { req, res, next } = mockReqWithUser('team', 9999);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     checkQuota(req as any, res as any, next);
-    expect(res.status).toHaveBeenCalledWith(429);
-    expect(next).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalled();
+    expect(res.status).not.toHaveBeenCalled();
   });
 
-  it('allows team user with 9998 scans (under limit)', () => {
+  it('allows team user with 9998 scans (unlimited plan)', () => {
     const { req, res, next } = mockReqWithUser('team', 9998);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     checkQuota(req as any, res as any, next);
