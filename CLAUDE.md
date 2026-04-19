@@ -96,7 +96,7 @@ shipkit/
 - [x] apps/worker — Express scaffold + Bull queue + middleware (auth/quota/rateLimit) + Supabase client + health route + job stub
 - [x] apps/worker — POST /api/v1/scan/analyze + GET /api/v1/scan/:id routes + db/scans helpers
 - [x] apps/worker — LLM prompts (auth analysis)
-- [ ] apps/worker — LLM prompts (deployment + fix gen)
+- [x] apps/worker — LLM prompts (deployment + fix gen)
 - [x] packages/report — score computation + report rendering
 - [ ] apps/web — scaffold
 - [ ] apps/web — landing page + scan form
@@ -131,6 +131,20 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 11
+
+Completed: `apps/worker` LLM deployment analysis + fix generation pipeline — Phase 3d complete.
+
+Files implemented:
+- `apps/worker/src/llm/deployment.ts` — `buildDeploymentPrompt(payload)`: injects framework, hasDockerfile, hasEnvExample, hasHealthCheck, scripts JSON, deployment/config/errors static findings, configSnippets, errorSnippets. `analyzeDeployment(payload)`: calls `callHaiku`, parses with `LLMResponseSchema`, filters confidence < 0.6. Re-uses `LLMIssueSchema`/`LLMIssue` from auth.ts.
+- `apps/worker/src/llm/fix.ts` — `GeneratedFix` interface (issueId, patch, description, confidence, warnings, additionalSteps, type). `buildFixPrompt(issue, snippet)`: constructs fix generation prompt. `generateFix(issue, snippet)`: calls `callSonnet`, handles null patch (prefixes "Manual fix required:"), falls back to null-patch result on parse failure. Uses direct JSON parse (not `parseLLMResponse`) since response shape differs from `{ issues: [] }`.
+- `apps/worker/src/llm/apply.ts` — `applyFix(repoPath, fix)`: null patch → 'failed'. Writes patch to temp file in os.tmpdir(). `git apply --check` first; if passes `git apply`. Returns 'applied'|'failed', never throws.
+- `apps/worker/src/jobs/analyze.ts` — Full job processor: (1+2) parallel `analyzeAuth` + `analyzeDeployment`, (3) merge + deduplicate all issues (LLM auth, LLM deployment, static findings), (4) `computeScore()`, (5) `generateFix` in parallel for critical+high on pro/team plans, (6) persist all issues + mark complete with score. Added helpers: `mapLLMIssueToIssue(issue, category)`, `mapStaticFindingToIssue`, `deduplicateIssues` (Map keyed by `file:title`).
+- `apps/worker/src/__tests__/analyze.test.ts` — 5 tests: status transitions, merges 3 issue sources, generateFix called on pro, skipped on free, failed+rethrow on error.
+- Tests added to `apps/worker/src/__tests__/llm.test.ts` — 11 new tests: buildDeploymentPrompt (4), analyzeDeployment (2), generateFix (2), applyFix (3).
+
+Total: 275 tests pass (55 worker + 45 CLI + 123 analyzer + 35 report + 28 types).
 
 ## Last Session (2026-04-19) — Session 10
 
