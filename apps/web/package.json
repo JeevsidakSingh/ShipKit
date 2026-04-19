@@ -22,7 +22,11 @@
     "clsx": "^2.1.0",
     "tailwind-merge": "^2.3.0",
     "lucide-react": "^0.378.0",
-    "zod": "^3.23.0"
+    "zod": "^3.23.0",
+    "@tanstack/react-query": "^5.40.0",
+    "@supabase/ssr": "^0.4.0",
+    "sonner": "^1.5.0",
+    "@radix-ui/react-tabs": "^1.1.0"
   },
   "devDependencies": {
     "typescript": "^5.4.0",

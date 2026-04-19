@@ -101,7 +101,7 @@ shipkit/
 - [x] supabase/migrations/001_initial_schema.sql — full schema (users, scans, issues, fixes, false_positive_reports + RLS)
 - [x] supabase/migrations/002_monthly_quota_reset.sql — pg_cron monthly quota reset
 - [x] packages/report — score computation + report rendering
-- [ ] apps/web — scaffold
+- [x] apps/web — scaffold
 - [ ] apps/web — landing page + scan form
 - [ ] apps/web — progress page (polling)
 - [ ] apps/web — report viewer + FixPanel
@@ -134,6 +134,32 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 13
+
+Completed: `apps/web` scaffold — Phase 4 setup complete.
+
+Files implemented:
+- `apps/web/tailwind.config.ts` — shadcn-compatible Tailwind config with CSS variable colour tokens.
+- `apps/web/postcss.config.js` — Tailwind + autoprefixer.
+- `apps/web/src/app/globals.css` — CSS variables for light/dark mode, `@tailwind` directives.
+- `apps/web/src/lib/env.ts` — Zod validation for all server + NEXT_PUBLIC_ env vars. `getServerEnv()` / `getClientEnv()` throw on startup if vars are missing.
+- `apps/web/src/lib/supabase/browser.ts` — `createSupabaseBrowserClient()` via `@supabase/ssr`.
+- `apps/web/src/lib/supabase/server.ts` — `createSupabaseServerClient()` using Next.js `cookies()` for SSR cookie access.
+- `apps/web/src/lib/query-keys.ts` — All React Query key constants from UI spec Section 11 (`user`, `scans`, `scan`, `scanIssues`, `scanFixes`, `stats`).
+- `apps/web/src/lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
+- `apps/web/src/app/providers.tsx` — Client wrapper with `QueryClientProvider` + `Toaster` (sonner).
+- `apps/web/src/app/layout.tsx` — `ClerkProvider` + `Providers` wrapper + globals.css import.
+- `apps/web/src/middleware.ts` — `clerkMiddleware` protecting all non-public routes; public: `/`, `/pricing`, `/scan/*`, `/api/webhooks/*`.
+- `apps/web/src/components/ui/button.tsx` — shadcn Button (CVA variants).
+- `apps/web/src/components/ui/badge.tsx` — shadcn Badge.
+- `apps/web/src/components/ui/card.tsx` — shadcn Card + sub-components.
+- `apps/web/src/components/ui/tabs.tsx` — shadcn Tabs (radix-ui).
+- `apps/web/src/components/ui/toast.tsx` — re-exports `toast` + `Toaster` from sonner.
+- `apps/web/.env.local.example` — all required env var names with placeholder values.
+
+Added deps: `@tanstack/react-query ^5.40`, `@supabase/ssr ^0.4`, `sonner ^1.5`, `@radix-ui/react-tabs ^1.1`.
+`next build` passes with 0 type errors. Dev server starts on port 3002 (/ returns 200 with env vars set).
 
 ## Last Session (2026-04-19) — Session 12
 
