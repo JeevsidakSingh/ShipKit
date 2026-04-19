@@ -94,6 +94,7 @@ shipkit/
 - [x] apps/cli — payload builder + terminal output
 - [x] apps/cli — terminal output renderer (renderScoreBanner, renderIssueList, renderStepProgress, renderFixPrompt, renderHTMLReport)
 - [x] apps/worker — Express scaffold + Bull queue + middleware (auth/quota/rateLimit) + Supabase client + health route + job stub
+- [x] apps/worker — POST /api/v1/scan/analyze + GET /api/v1/scan/:id routes + db/scans helpers
 - [ ] apps/worker — LLM prompts (auth analysis)
 - [ ] apps/worker — LLM prompts (deployment + fix gen)
 - [x] packages/report — score computation + report rendering
@@ -130,6 +131,20 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 9
+
+Completed: `apps/worker` scan routes — Phase 3b complete.
+
+Files implemented:
+- `apps/worker/src/db/scans.ts` — `createScan(payload, userId)`: inserts a queued scan row. `getScan(scanId, userId)`: fetches with user-ownership check (returns null on PGRST116). `updateScanStatus(scanId, status, result?)`: merges status + optional fields. `persistIssues(scanId, issues)`: bulk-inserts issue rows. `getIssuesByScan(scanId)`: fetches all issues for a scan.
+- `apps/worker/src/routes/scan.ts` — `POST /api/v1/scan/analyze`: verifyApiKey → checkQuota → rateLimit('analyze') → safeParse ScanPayload → createScan → addScanJob → 202 `{scanId, status, pollUrl, estimatedMs}`. `GET /api/v1/scan/:id`: verifyApiKey → getScan (404 if null) → returns scan + issues/summary when complete + errorMessage when failed.
+- `apps/worker/src/__tests__/scan.test.ts` — 6 tests: 202 on valid submit, 401 missing auth, 400 malformed payload (Zod errors), 429 quota exceeded, 200 queued scan on GET, 404 other-user scan.
+- Updated `apps/worker/src/index.ts` to wire `scanRouter` at `/api/v1/scan`.
+
+Key decision: used `safeParse` instead of `parse` + `instanceof ZodError` to avoid cross-module instanceof failures with Zod v3.25+.
+
+Total: 259 tests pass (28 worker + 45 CLI + 123 analyzer + 35 report + 28 types).
 
 ## Last Session (2026-04-19) — Session 8
 
