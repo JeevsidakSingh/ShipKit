@@ -91,7 +91,7 @@ shipkit/
 - [x] packages/analyzer — config checks
 - [x] apps/cli — scaffold + command structure (scan stub + login)
 - [x] apps/cli — repo ingestion (clone + file tree + framework detection + spinners)
-- [ ] apps/cli — payload builder + terminal output
+- [x] apps/cli — payload builder + terminal output
 - [ ] apps/worker — Express scaffold + Bull queue
 - [ ] apps/worker — LLM prompts (auth analysis)
 - [ ] apps/worker — LLM prompts (deployment + fix gen)
@@ -129,6 +129,20 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-18) — Session 6
+
+Completed: `apps/cli` payload builder + submitter — Phase 2 complete.
+
+Files implemented:
+- `apps/cli/src/payload/builder.ts` — `buildScanPayload()`: extracts route/config/error snippets (≤800 chars each), detects metadata flags (hasDockerfile etc.), derives repoName from URL, generates UUID for scanId. Returns `Omit<ScanPayload, 'apiKey'>`.
+- `apps/cli/src/payload/submit.ts` — `submitPayload()`: POSTs to `/api/v1/scan/analyze` (paid) or `/api/v1/scan/free` (no key). Handles 401/429/timeout with typed `SubmitError`. Respects `SHIPKIT_API_URL` env var.
+- `apps/cli/src/commands/scan.ts` — updated `runScan()`: now runs `runStaticAnalysis` (step 4) + `buildScanPayload` + `submitPayload` (step 5), prints scanId + pollUrl.
+- `apps/cli/src/__tests__/payload/builder.test.ts` — 6 tests (schema validation, 800-char cap, metadata detection, UUID uniqueness, repoName derivation, routeCount).
+- `apps/cli/src/__tests__/payload/submit.test.ts` — 10 tests (success, free/paid endpoints, 429/401/timeout/5xx errors, env var, fallback scanId).
+- `apps/cli/src/__tests__/commands/scan.test.ts` — updated to mock new modules (3 tests still pass).
+
+Total: 216 tests pass (30 CLI + 123 analyzer + 35 report + 28 types).
 
 ## Last Session (2026-04-18) — Session 5
 

@@ -6,6 +6,12 @@ vi.mock('@shipkit/analyzer', () => ({
   cloneRepo: vi.fn().mockResolvedValue('/tmp/fake-repo'),
   buildFileTree: vi.fn().mockReturnValue(['src/index.ts', 'package.json']),
   detectFramework: vi.fn().mockReturnValue('nextjs-app'),
+  runStaticAnalysis: vi.fn().mockResolvedValue({
+    findings: [],
+    framework: 'nextjs-app',
+    authLibDetected: null,
+    dbLibDetected: null,
+  }),
 }));
 
 vi.mock('ora', () => ({
@@ -34,6 +40,46 @@ vi.mock('../../ingestion/ingest.js', async (importOriginal) => {
   };
 });
 
+// ── Stub payload builder and submitter ────────────────────────────────────────
+vi.mock('../../payload/builder.js', () => ({
+  buildScanPayload: vi.fn().mockResolvedValue({
+    scanId: 'test-scan-id',
+    repoUrl: 'https://github.com/owner/repo',
+    repoName: 'owner/repo',
+    framework: 'nextjs-app',
+    authLibDetected: null,
+    dbLibDetected: null,
+    staticFindings: [],
+    routeSnippets: [],
+    configSnippets: [],
+    errorSnippets: [],
+    hasDockerfile: false,
+    hasEnvExample: false,
+    hasHealthCheck: false,
+    hasGitignore: true,
+    routeCount: 0,
+    packageJson: { name: 'test', scripts: {}, dependencies: {} },
+  }),
+}));
+
+vi.mock('../../payload/submit.js', () => ({
+  submitPayload: vi.fn().mockResolvedValue({
+    scanId: 'test-scan-id',
+    pollUrl: 'https://api.shipkit.dev/api/v1/scan/test-scan-id/status',
+  }),
+  SubmitError: class SubmitError extends Error {
+    code: string;
+    constructor(msg: string, code: string) {
+      super(msg);
+      this.code = code;
+    }
+  },
+}));
+
+vi.mock('../../config.js', () => ({
+  loadConfig: vi.fn().mockReturnValue({ apiKey: null }),
+}));
+
 // ── Import after mocks ─────────────────────────────────────────────────────────
 import { runScan } from '../../commands/scan.js';
 
@@ -55,11 +101,13 @@ describe('runScan', () => {
     vi.restoreAllMocks();
   });
 
-  it('completes all 3 ingestion steps without error for a valid GitHub URL', async () => {
+  it('completes all 5 steps without error for a valid GitHub URL', async () => {
     await runScan('https://github.com/owner/repo');
 
     // process.exit should NOT have been called (no error)
     expect(exitMock).not.toHaveBeenCalled();
+    // Poll URL should be printed
+    expect(consoleLogMock).toHaveBeenCalledWith(expect.stringContaining('test-scan-id'));
   });
 
   it('exits with code 1 and prints an error for an invalid URL', async () => {
