@@ -4,6 +4,7 @@ import cors from 'cors';
 import 'dotenv/config';
 import { healthRouter } from './routes/health';
 import { scanRouter } from './routes/scan';
+import { fixRouter } from './routes/fix';
 
 export const app: Express = express();
 
@@ -11,6 +12,7 @@ app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 app.use('/health', healthRouter);
 app.use('/api/v1/scan', scanRouter);
+app.use('/api/v1/fix', fixRouter);
 
 const PORT = process.env['PORT'] ?? 3001;
 

@@ -97,6 +97,9 @@ shipkit/
 - [x] apps/worker — POST /api/v1/scan/analyze + GET /api/v1/scan/:id routes + db/scans helpers
 - [x] apps/worker — LLM prompts (auth analysis)
 - [x] apps/worker — LLM prompts (deployment + fix gen)
+- [x] apps/worker — POST /api/v1/fix/generate + POST /api/v1/fix/apply routes + db/fixes helpers
+- [x] supabase/migrations/001_initial_schema.sql — full schema (users, scans, issues, fixes, false_positive_reports + RLS)
+- [x] supabase/migrations/002_monthly_quota_reset.sql — pg_cron monthly quota reset
 - [x] packages/report — score computation + report rendering
 - [ ] apps/web — scaffold
 - [ ] apps/web — landing page + scan form
@@ -131,6 +134,22 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 12
+
+Completed: `POST /api/v1/fix/generate` + `POST /api/v1/fix/apply` routes + full Supabase schema migrations.
+
+Files implemented:
+- `apps/worker/src/db/fixes.ts` — `persistFix(fix, issueId)`, `getFixesByScan(scanId)`, `getIssuesByIds(issueIds, scanId)`, `markFixApplied(fixId)`. All typed with `DbFix` interface.
+- `apps/worker/src/routes/fix.ts` — `POST /api/v1/fix/generate`: verifyApiKey → 403 if not pro/team → Zod validate `{scanId, issueIds[]}` → getScan (404 if missing) → getIssuesByIds → parallel generateFix + persistFix → returns `{fixes}`. `POST /api/v1/fix/apply`: verifyApiKey → Zod validate `{fixId}` → markFixApplied → returns `{fix}`.
+- `apps/worker/src/index.ts` — wired `fixRouter` at `/api/v1/fix`.
+- `apps/worker/src/__tests__/fix.test.ts` — 3 tests: free user 403, pro user returns fixes, invalid scanId 404.
+- `supabase/migrations/001_initial_schema.sql` — full schema: users, scans, issues, fixes, false_positive_reports. All indexes + RLS policies (user_owns_scans, user_owns_issues, user_owns_fixes).
+- `supabase/migrations/002_monthly_quota_reset.sql` — `pg_cron` job at `0 0 1 * *` resets `scans_this_month = 0` and updates `quota_reset_at`.
+
+Note: `supabase db push` requires `supabase link --project-ref <ref>` first (no project linked yet).
+
+Total: 58 worker tests pass (275 total across all packages).
 
 ## Last Session (2026-04-19) — Session 11
 
