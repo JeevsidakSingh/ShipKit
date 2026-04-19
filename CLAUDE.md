@@ -92,6 +92,7 @@ shipkit/
 - [x] apps/cli — scaffold + command structure (scan stub + login)
 - [x] apps/cli — repo ingestion (clone + file tree + framework detection + spinners)
 - [x] apps/cli — payload builder + terminal output
+- [x] apps/cli — terminal output renderer (renderScoreBanner, renderIssueList, renderStepProgress, renderFixPrompt, renderHTMLReport)
 - [ ] apps/worker — Express scaffold + Bull queue
 - [ ] apps/worker — LLM prompts (auth analysis)
 - [ ] apps/worker — LLM prompts (deployment + fix gen)
@@ -129,6 +130,17 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 7
+
+Completed: `apps/cli` terminal output renderer.
+
+Files implemented:
+- `apps/cli/src/output/terminal.ts` — `renderScoreBanner(score, grades)`: full-width banner with box-drawing dividers, traffic-light label, two-row category grades. `renderIssueList(issues)`: groups by severity; critical/high print full description, medium/low print one-line only; false positives skipped. `renderStepProgress(step, status, detail?)`: formats `[N/5] Step...  status  detail`. `renderFixPrompt(fixes)`: lists fixes with confidence labels, prompts via enquirer Confirm. Added `enquirer ^2.4.1` to dependencies. All chalk calls wrapped in `c()` helper that checks `NO_COLOR` at call time for CI compatibility.
+- `apps/cli/src/output/html.ts` — `renderHTMLReport(scan, issues, fixes)`: delegates to `@shipkit/report`'s `renderReportHTML`, adapting `ScanResult` to `ScanInput`.
+- `apps/cli/src/__tests__/output/terminal.test.ts` — 15 tests: score banner traffic-light labels (90/65/40), category grade rendering, box-drawing character check, issue grouping/counts, critical/high full description, medium/low one-line only, false-positive skip, file:line location, NO_COLOR ANSI suppression (scoreBanner + issueList).
+
+Total: 231 tests pass (45 CLI + 123 analyzer + 35 report + 28 types).
 
 ## Last Session (2026-04-18) — Session 6
 
