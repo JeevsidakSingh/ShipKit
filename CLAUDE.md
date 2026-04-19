@@ -95,7 +95,7 @@ shipkit/
 - [x] apps/cli — terminal output renderer (renderScoreBanner, renderIssueList, renderStepProgress, renderFixPrompt, renderHTMLReport)
 - [x] apps/worker — Express scaffold + Bull queue + middleware (auth/quota/rateLimit) + Supabase client + health route + job stub
 - [x] apps/worker — POST /api/v1/scan/analyze + GET /api/v1/scan/:id routes + db/scans helpers
-- [ ] apps/worker — LLM prompts (auth analysis)
+- [x] apps/worker — LLM prompts (auth analysis)
 - [ ] apps/worker — LLM prompts (deployment + fix gen)
 - [x] packages/report — score computation + report rendering
 - [ ] apps/web — scaffold
@@ -131,6 +131,19 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-19) — Session 10
+
+Completed: `apps/worker` LLM auth analysis — Phase 3c complete.
+
+Files implemented:
+- `apps/worker/src/llm/client.ts` — lazy Anthropic singleton (reads `ANTHROPIC_API_KEY` at call time, not import time). `callHaiku(prompt)` → `claude-haiku-4-5`. `callSonnet(prompt)` → `claude-sonnet-4-6`. Both: `max_tokens=1000`, exponential backoff on `RateLimitError` (3 attempts, 1s/2s/4s delays).
+- `apps/worker/src/llm/parse.ts` — `parseLLMResponse<T>(raw, schema)`: strips ` ```json ``` ` and ` ``` ``` ` markdown fences, `JSON.parse`, Zod validates. On any failure: logs first 200 chars of raw, returns `schema.parse({issues:[]})`.
+- `apps/worker/src/llm/auth.ts` — `buildAuthPrompt(payload)`: exact prompt from architecture Section 07.1 — injects framework, authLibDetected, routeCount, static auth findings, route snippets. `analyzeAuth(payload)`: calls `callHaiku`, parses with `LLMResponseSchema`, filters `confidence < 0.6`.
+- `apps/worker/src/jobs/analyze.ts` — updated processor: (1) `updateScanStatus('running')`, (2) `analyzeAuth(payload)`, (3) maps `LLMIssue[]` → `Issue[]` via `randomUUID()`, (4) `persistIssues()`, (5) `updateScanStatus('complete')`. Error path marks scan `failed`.
+- `apps/worker/src/__tests__/llm.test.ts` — 11 tests: `parseLLMResponse` valid JSON, invalid JSON fallback, strips `json fences, strips plain fences, Zod validation failure; `buildAuthPrompt` framework present, route snippets present, auth-only static findings; `analyzeAuth` filters confidence < 0.6, returns empty on no issues, returns empty on unparseable response. Anthropic SDK fully mocked.
+
+Total: 270 tests pass (39 worker + 45 CLI + 123 analyzer + 35 report + 28 types).
 
 ## Last Session (2026-04-19) — Session 9
 
