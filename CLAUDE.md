@@ -32,7 +32,7 @@ Think: Google Lighthouse, but for deployment-readiness not performance.
 | Web app | Next.js 14 App Router + Tailwind + shadcn/ui |
 | Worker | Express.js on Railway (no Vercel timeout limit) |
 | CLI | Node.js + TypeScript, published to npm as `shipkit` |
-| Auth | Clerk (GitHub OAuth) |
+| Auth | Supabase Auth (GitHub OAuth) — replaced Clerk |
 | Database | Supabase (Postgres + RLS) |
 | Queue | Bull + Upstash Redis |
 | Payments | Stripe |
@@ -134,6 +134,26 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-20) — Session 14
+
+Completed: Replaced Clerk with Supabase Auth (GitHub OAuth) across `apps/web`.
+
+Decision: Switched from Clerk to Supabase Auth because existing RLS policies already use `auth.uid()` (native Supabase), GitHub OAuth is built-in, and it eliminates a third-party dependency + webhook sync complexity.
+
+Files changed:
+- `apps/web/package.json` — removed `@clerk/nextjs`, no new deps needed (already had `@supabase/ssr`).
+- `apps/web/src/lib/env.ts` — removed Clerk vars, made Stripe optional (not built yet).
+- `apps/web/src/app/layout.tsx` — removed `ClerkProvider`; auth state comes from Supabase session cookies.
+- `apps/web/src/middleware.ts` — rewritten: Supabase SSR session refresh on every request + redirect unauthenticated users to `/login`. Public routes: `/`, `/pricing`, `/login`, `/auth/callback`, `/scan/*`.
+- `apps/web/src/app/auth/callback/route.ts` — OAuth code exchange handler (`GET /auth/callback`).
+- `apps/web/src/lib/auth/client.ts` — `signInWithGitHub(next?)` + `signOut()` browser helpers.
+- `apps/web/src/app/login/page.tsx` + `login-button.tsx` — login page with "Continue with GitHub" button.
+- `apps/web/.env.local` — created with real Supabase URL, anon key, and service role key.
+- `CLAUDE.md` — updated architecture table.
+
+Supabase project: `szredltuafhfwazufreb`. GitHub OAuth app registered and enabled in Supabase dashboard.
+`next build` passes with 0 type errors. Routes: `/` (static), `/login` (dynamic), `/auth/callback` (dynamic).
 
 ## Last Session (2026-04-19) — Session 13
 
