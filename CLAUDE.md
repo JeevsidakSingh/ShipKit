@@ -102,7 +102,7 @@ shipkit/
 - [x] supabase/migrations/002_monthly_quota_reset.sql — pg_cron monthly quota reset
 - [x] packages/report — score computation + report rendering
 - [x] apps/web — scaffold
-- [ ] apps/web — landing page + scan form
+- [x] apps/web — landing page + scan form
 - [ ] apps/web — progress page (polling)
 - [ ] apps/web — report viewer + FixPanel
 - [ ] apps/web — dashboard + settings
@@ -134,6 +134,26 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-20) — Session 15
+
+Completed: `apps/web` landing page + scan form — Phase 4 landing complete.
+
+Files implemented:
+- `apps/web/vitest.config.ts` + `src/test/setup.ts` — vitest with jsdom + React Testing Library setup for the web app.
+- `apps/web/src/app/api/scan/route.ts` — POST handler: Zod validates `{repoUrl}` (must be `https://github.com/`), proxies to worker `/api/v1/scan/analyze`, returns 202 with `{scanId, pollUrl}`.
+- `apps/web/src/app/api/stats/route.ts` — GET handler: queries Supabase for aggregate counts (scans, issues, fixes applied); falls back to `{1240, 8491, 412}` on failure.
+- `apps/web/src/components/landing/Nav.tsx` — sticky nav, Supabase session-aware (Sign In / Dashboard + avatar).
+- `apps/web/src/components/landing/HeroSection.tsx` — server component, H1 + subhead + ScanInputForm embedded, `id="scan-input"`.
+- `apps/web/src/components/landing/ScanInputForm.tsx` — `'use client'`, controlled input, client-side GitHub URL validation, POST `/api/scan`, redirect to `/scan/:id/progress`, loading state.
+- `apps/web/src/components/landing/TrustBar.tsx` — fetches `/api/stats`, falls back gracefully, `toLocaleString()` formatting.
+- `apps/web/src/components/landing/ScoreDemo.tsx` — animated SVG semicircle gauge 0→73, staggered fake issues, loops.
+- `apps/web/src/components/landing/ChecksGrid.tsx` — 6 static cards with lucide icons.
+- `apps/web/src/components/landing/PricingTeaser.tsx` — 3-tier pricing, One-Time highlighted, links to `/pricing`.
+- `apps/web/src/app/page.tsx` — LandingPage composing all sections + footer.
+- `apps/web/src/app/scan/page.tsx` — `'use client'` ScanPage with Nav + ScanInputForm, auth-aware RecentScans stub.
+
+Tests: 12 web tests pass (3 ScanInputForm + 6 /api/scan + 3 /api/stats). 58 worker tests pass.
 
 ## Last Session (2026-04-20) — Session 14
 
