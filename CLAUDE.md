@@ -103,7 +103,7 @@ shipkit/
 - [x] packages/report — score computation + report rendering
 - [x] apps/web — scaffold
 - [x] apps/web — landing page + scan form
-- [ ] apps/web — progress page (polling)
+- [x] apps/web — progress page (polling)
 - [ ] apps/web — report viewer + FixPanel
 - [ ] apps/web — dashboard + settings
 
@@ -134,6 +134,24 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-20) — Session 16
+
+Completed: `apps/web` progress page — Phase 4 polling screen complete.
+
+Files implemented:
+- `apps/web/src/app/scan/[id]/progress/page.tsx` — `ProgressPage`: React Query polling `GET /api/v1/scan/:id` every 2s, `staleTime: 0`, `PollResponseSchema` Zod parse on every response, `'analyzing'` status drives step tracker, 90s timeout with `intervalRef` self-cancel, `router.push('/scan/:id')` on complete, error + retry UI on failed.
+- `apps/web/src/components/progress/StepTracker.tsx` — 5-step pipeline tracker (Cloning → Detecting framework → Static analysis → LLM review → Scoring), pending/active/done icons with Tailwind colours.
+- `apps/web/src/components/progress/FindingPill.tsx` — Severity badge + message (CSS truncate), optional `href` wraps in `<a>` for post-completion navigation.
+- `apps/web/src/components/progress/LiveFeedPanel.tsx` — Shows last 5 issues newest-first; uses `isSeverity` type guard at module scope.
+- `apps/web/src/components/progress/WhileYouWait.tsx` — Rotates 5 vibe-coding stats every 8s, `aria-live="polite"`.
+- `apps/web/src/components/progress/TimeoutHandler.tsx` — Appears at 90s of `'analyzing'` status; "Keep waiting" (enabled, no-op) + "Email me when done" (`mailto:` link).
+
+Tests: 19 web tests pass (3 ProgressPage + 3 LiveFeedPanel + 1 TimeoutHandler + 12 existing).
+
+Key decisions:
+- Used `PollResponseSchema` (not `ScanResultSchema.partial()`) because intermediate responses legitimately omit `score`, `repoName`, `llmTokensUsed`, etc.
+- Canonical `ScanStatus` is `'analyzing'` (not `'running'`) — imported from `@shipkit/types`.
 
 ## Last Session (2026-04-20) — Session 15
 
