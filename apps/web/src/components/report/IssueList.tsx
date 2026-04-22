@@ -1,0 +1,59 @@
+import * as React from 'react';
+import type { Issue, Severity } from '@shipkit/types';
+import { IssueCard } from './IssueCard';
+
+interface Props {
+  issues: Issue[];
+  repoUrl?: string;
+  expandedIds: Set<string>;
+  onToggle: (id: string) => void;
+  onFlagFalsePositive: (id: string) => void;
+}
+
+const SEVERITY_ORDER: Record<Severity, number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+
+/**
+ * Sorted list of IssueCard components. Issues are ordered critical → high → medium → low,
+ * with secondary sort by category name.
+ * @param issues Array of issues to render
+ * @param repoUrl Optional GitHub repo base URL passed to each IssueCard
+ * @param expandedIds Set of issue IDs that are currently expanded
+ * @param onToggle Callback when an issue card is toggled
+ * @param onFlagFalsePositive Callback when the false-positive flag is triggered for an issue
+ * @returns Ordered list of issue cards, or an empty-state message
+ */
+export function IssueList({ issues, repoUrl, expandedIds, onToggle, onFlagFalsePositive }: Props) {
+  if (issues.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-16 text-sm text-slate-500">
+        No issues match your filters
+      </div>
+    );
+  }
+
+  const sorted = [...issues].sort((a, b) => {
+    const severityDiff = SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
+    if (severityDiff !== 0) return severityDiff;
+    return a.category.localeCompare(b.category);
+  });
+
+  return (
+    <div>
+      {sorted.map((issue) => (
+        <IssueCard
+          key={issue.id}
+          issue={issue}
+          repoUrl={repoUrl}
+          isExpanded={expandedIds.has(issue.id)}
+          onToggle={() => onToggle(issue.id)}
+          onFlagFalsePositive={() => onFlagFalsePositive(issue.id)}
+        />
+      ))}
+    </div>
+  );
+}

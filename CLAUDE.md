@@ -104,7 +104,8 @@ shipkit/
 - [x] apps/web — scaffold
 - [x] apps/web — landing page + scan form
 - [x] apps/web — progress page (polling)
-- [ ] apps/web — report viewer + FixPanel
+- [x] apps/web — report viewer (ReportPage, ReportHeader, ScorePanel, ScoreGauge, CategoryGrades, SeverityBadge, FileLocation, IssueFilterBar, IssueList, IssueCard, FixPanel stub, UpgradeBanner, FalsePositiveModal, ShareButton, ExportMenu)
+- [ ] apps/web — FixPanel (full implementation — diff viewer, locked/unlocked modes, Apply Fix)
 - [ ] apps/web — dashboard + settings
 
 ## Key Type: ScanPayload
@@ -134,6 +135,35 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-22) — Session 17
+
+Completed: `apps/web` report viewer — Phase 4 report page complete (except FixPanel full implementation).
+
+Files implemented:
+- `apps/web/src/app/scan/[id]/page.tsx` — `ReportPageWrapper` (default export, Suspense-wrapped) + `ReportPageInner`: React Query fetches scan + user, URL params drive severity/category filters, expandedIds Set state, FalsePositiveModal controlled by issueId state, UpgradeBanner shown for free users with fixable issues.
+- `apps/web/src/components/report/SeverityBadge.tsx` — colored pill for CRITICAL/HIGH/MEDIUM/LOW
+- `apps/web/src/components/report/FileLocation.tsx` — monospace file:line with GitHub blob URL linking, path truncation at >40 chars
+- `apps/web/src/components/report/ScoreGauge.tsx` — SVG circle gauge, animates 0→score via double RAF + CSS transition 600ms ease-out, color-coded by threshold
+- `apps/web/src/components/report/CategoryGrades.tsx` — 7 category grade badges (A-F), clickable filter, active ring state, exports `scoreToGrade()`
+- `apps/web/src/components/report/ScorePanel.tsx` — card with gauge, numeric score, traffic-light label, CategoryGrades
+- `apps/web/src/components/report/UpgradeBanner.tsx` — amber banner for free users, localStorage dismissal, two /pricing CTAs
+- `apps/web/src/components/report/IssueFilterBar.tsx` — severity tabs with counts, category <select>, URL param sync via router.push
+- `apps/web/src/components/report/IssueCard.tsx` — collapsible card, SeverityBadge + FileLocation + chevron + FixPanel stub + false positive flag
+- `apps/web/src/components/report/FixPanel.tsx` — stub showing "Fix available" (full implementation is next phase)
+- `apps/web/src/components/report/IssueList.tsx` — sorts critical→high→medium→low, renders IssueCard per issue, empty state
+- `apps/web/src/components/report/FalsePositiveModal.tsx` — modal overlay, POST /api/issues/:id/false-positive, success/auto-close
+- `apps/web/src/components/report/ShareButton.tsx` — clipboard copy + sonner toast
+- `apps/web/src/components/report/ExportMenu.tsx` — JSON always, HTML/Markdown gated for paid plans, outside-click close
+- `apps/web/src/components/report/ReportHeader.tsx` — sticky, collapses on scroll >80px, Re-scan, time-ago helper
+
+Tests: 32 web tests pass (13 new report tests + 19 existing).
+
+Key decisions:
+- FixPanel is a stub (`apps/web/src/components/report/FixPanel.tsx`) — full diff viewer / locked / unlocked implementation is the next phase item
+- `handleCategoryClick` in ReportPage uses `router.push` (not `window.history.pushState`) for reliable useSearchParams updates
+- `scannedAt` in ReportHeader uses `scan.completedAt ?? scan.createdAt` for semantic accuracy
+- ScorePanel `activeCategory` accepts `string | null` (not just `string | undefined`) to allow explicit null pass-through
 
 ## Last Session (2026-04-20) — Session 16
 
