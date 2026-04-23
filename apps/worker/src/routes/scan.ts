@@ -4,7 +4,7 @@ import { verifyApiKey } from '../middleware/auth';
 import { checkQuota } from '../middleware/quota';
 import { rateLimit } from '../middleware/rateLimit';
 import { addScanJob } from '../jobs/queue';
-import { createScan, getScan, getIssuesByScan } from '../db/scans';
+import { createScan, getScan, getScansByUser, getIssuesByScan } from '../db/scans';
 
 export const scanRouter = Router();
 
@@ -37,6 +37,15 @@ scanRouter.post(
     });
   },
 );
+
+/**
+ * GET /api/v1/scans
+ * Returns all scans for the authenticated user, ordered newest first.
+ */
+scanRouter.get('/', verifyApiKey, async (req, res) => {
+  const scans = await getScansByUser(req.user.id);
+  res.json({ scans });
+});
 
 /**
  * GET /api/v1/scan/:id

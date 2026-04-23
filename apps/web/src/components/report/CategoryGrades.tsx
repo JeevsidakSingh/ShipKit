@@ -6,7 +6,7 @@ import type { Category } from '@shipkit/types';
 
 interface Props {
   breakdown: Record<string, number>;
-  activeCategory?: string;
+  activeCategory?: string | null | undefined;
   onCategoryClick: (cat: string | null) => void;
 }
 

@@ -134,6 +134,22 @@ export async function persistIssues(scanId: string, issues: Issue[]): Promise<vo
 }
 
 /**
+ * Fetches all scans for a given user, ordered newest first.
+ * @param userId - Authenticated user ID from Supabase
+ * @returns Array of scan rows belonging to the user
+ */
+export async function getScansByUser(userId: string): Promise<DbScan[]> {
+  const { data, error } = await supabase
+    .from('scans')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw new Error(`Failed to fetch scans: ${error.message}`);
+  return (data as DbScan[]) ?? [];
+}
+
+/**
  * Fetches all issues for a given scan.
  * @param scanId - UUID of the scan
  * @returns Array of issue rows

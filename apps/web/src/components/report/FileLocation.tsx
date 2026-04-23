@@ -2,8 +2,8 @@ import * as React from 'react';
 
 interface Props {
   file: string;
-  line?: number;
-  repoUrl?: string;
+  line?: number | undefined;
+  repoUrl?: string | undefined;
 }
 
 /**

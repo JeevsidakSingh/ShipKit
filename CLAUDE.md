@@ -106,7 +106,7 @@ shipkit/
 - [x] apps/web — progress page (polling)
 - [x] apps/web — report viewer (ReportPage, ReportHeader, ScorePanel, ScoreGauge, CategoryGrades, SeverityBadge, FileLocation, IssueFilterBar, IssueList, IssueCard, FixPanel stub, UpgradeBanner, FalsePositiveModal, ShareButton, ExportMenu)
 - [x] apps/web — FixPanel (full implementation — diff viewer, locked/unlocked modes, Apply Fix)
-- [ ] apps/web — dashboard + settings
+- [x] apps/web — dashboard + settings + pricing + billing API routes
 
 ## Key Type: ScanPayload
 
@@ -135,6 +135,41 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-23) — Session 19
+
+Completed: `apps/web` dashboard, settings, pricing, billing API — Phase 4 complete.
+
+Files implemented:
+- `apps/web/src/app/dashboard/page.tsx` + `DashboardContent.tsx` — auth-gated server component + client data component. Fetches GET /api/v1/scans (new worker route). Shows QuotaBanner, ScanTable or EmptyState.
+- `apps/web/src/components/dashboard/QuotaBanner.tsx` — plan/quota/reset display. Free users get upgrade CTA to /pricing; paid get Manage Billing link to /settings.
+- `apps/web/src/components/dashboard/ScoreBadge.tsx` — color-coded pill (green ≥80, amber 50-79, red <50) linking to /scan/:id.
+- `apps/web/src/components/dashboard/ScanTable.tsx` — sortable table with View + Re-scan actions. Re-scan POSTs /api/scan, navigates to progress page. Error toast on failure.
+- `apps/web/src/components/dashboard/EmptyState.tsx` — empty state with CTA to /scan.
+- `apps/worker/src/db/scans.ts` — added `getScansByUser(userId)` for new list endpoint.
+- `apps/worker/src/routes/scan.ts` — added `GET /api/v1/scans` route returning all scans for authenticated user.
+- `apps/web/src/app/settings/page.tsx` — auth-gated server component with 3 sections.
+- `apps/web/src/components/settings/APIKeyPanel.tsx` — masked key display, disabled Copy (key never exposed), Regenerate with confirm dialog + React Query cache invalidation.
+- `apps/web/src/components/settings/BillingPanel.tsx` — plan + renewal date, Manage Billing fetches GET /api/billing/portal.
+- `apps/web/src/components/settings/GitHubPanel.tsx` — connected/disconnected state, signInWithGitHub / signOut.
+- `apps/web/src/app/api/settings/regenerate-key/route.ts` — generates new key, SHA-256 hashes it, stores hash in Supabase users.api_key_hash. Never returns raw key.
+- `apps/web/src/components/pricing/AnnualToggle.tsx` — Monthly/Annual toggle with local state.
+- `apps/web/src/components/pricing/PricingCard.tsx` — server component with name/price/features/CTA. Uses lucide Check icon.
+- `apps/web/src/app/pricing/page.tsx` — 4-tier pricing page with annual toggle, FAQ section.
+- `apps/web/src/app/api/billing/checkout/route.ts` — GET, creates Stripe Checkout session, redirects. mode=payment for one_time, mode=subscription for pro/team.
+- `apps/web/src/app/api/billing/portal/route.ts` — GET, creates Stripe Customer Portal session, returns { url }.
+- `apps/web/src/app/api/billing/webhook/route.ts` — POST, verifies Stripe signature, handles checkout.session.completed / customer.subscription.updated / customer.subscription.deleted.
+- `apps/web/src/components/ui/button.tsx` — added asChild support via @radix-ui/react-slot (pre-existing missing feature).
+
+Tests: 68 web tests pass (7 dashboard + 7 settings + 3 webhook + 51 existing). 58 worker tests pass.
+Build: `pnpm --filter @shipkit/web build` passes with 0 errors. (packages/analyzer has pre-existing Dirent type errors unrelated to this session.)
+
+Key decisions:
+- Dashboard fetches /api/v1/scans (new worker route) directly — same pattern as existing /api/v1/scan/:id calls
+- Copy button in APIKeyPanel is always disabled — key stored as hash only, never retrievable
+- Stripe API version: 2024-04-10 (stripe@15.12.0 LATEST_API_VERSION)
+- Button.asChild added via @radix-ui/react-slot to fix pre-existing compile errors in Nav, ScanTable, EmptyState
+- Fixed pre-existing exactOptionalPropertyTypes TS errors in FindingPill, FileLocation, IssueCard, IssueList, CategoryGrades, UnlockedFixPanel, ChecksGrid
 
 ## Last Session (2026-04-22) — Session 18
 

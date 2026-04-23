@@ -5,10 +5,10 @@ import { IssueCard } from './IssueCard';
 interface Props {
   issues: Issue[];
   /** All fixes for the scan, keyed by issueId */
-  fixes?: GeneratedFix[];
+  fixes?: GeneratedFix[] | undefined;
   /** UUID of the parent scan — forwarded to FixPanel */
-  scanId?: string;
-  repoUrl?: string;
+  scanId?: string | undefined;
+  repoUrl?: string | undefined;
   expandedIds: Set<string>;
   onToggle: (id: string) => void;
   onFlagFalsePositive: (id: string) => void;

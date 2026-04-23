@@ -7,7 +7,7 @@ interface FindingPillProps {
   severity: 'critical' | 'high' | 'medium' | 'low';
   message: string;
   /** If set, wraps the pill in an anchor tag for post-completion navigation */
-  href?: string;
+  href?: string | undefined;
 }
 
 /** Maps severity to Tailwind badge colour classes */

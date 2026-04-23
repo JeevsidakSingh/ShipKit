@@ -11,7 +11,7 @@ interface UnlockedFixPanelProps {
   /** UUID of the parent scan */
   scanId: string;
   /** Optional callback to dismiss the panel */
-  onDismiss?: () => void;
+  onDismiss?: (() => void) | undefined;
 }
 
 /**

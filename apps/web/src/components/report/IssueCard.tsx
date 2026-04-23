@@ -10,10 +10,10 @@ import { FixPanel } from './fix/FixPanel';
 interface Props {
   issue: Issue;
   /** GeneratedFix for this issue, if one exists */
-  fix?: GeneratedFix;
+  fix?: GeneratedFix | undefined;
   /** UUID of the parent scan — required when fix is provided */
-  scanId?: string;
-  repoUrl?: string;
+  scanId?: string | undefined;
+  repoUrl?: string | undefined;
   isExpanded: boolean;
   onToggle: () => void;
   onFlagFalsePositive: () => void;
