@@ -13,6 +13,8 @@ export type FixType = z.infer<typeof FixTypeSchema>;
 
 /** An LLM-generated fix for a single issue */
 export const GeneratedFixSchema = z.object({
+  /** Database row UUID — used as the fixId when calling POST /api/v1/fix/apply */
+  id: z.string().uuid().optional(),
   /** The Issue.id this fix addresses */
   issueId: z.string().uuid(),
   /** Unified diff patch string, or null when fix is instructions-only */

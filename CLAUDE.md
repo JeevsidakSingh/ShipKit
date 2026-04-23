@@ -105,7 +105,7 @@ shipkit/
 - [x] apps/web — landing page + scan form
 - [x] apps/web — progress page (polling)
 - [x] apps/web — report viewer (ReportPage, ReportHeader, ScorePanel, ScoreGauge, CategoryGrades, SeverityBadge, FileLocation, IssueFilterBar, IssueList, IssueCard, FixPanel stub, UpgradeBanner, FalsePositiveModal, ShareButton, ExportMenu)
-- [ ] apps/web — FixPanel (full implementation — diff viewer, locked/unlocked modes, Apply Fix)
+- [x] apps/web — FixPanel (full implementation — diff viewer, locked/unlocked modes, Apply Fix)
 - [ ] apps/web — dashboard + settings
 
 ## Key Type: ScanPayload
@@ -135,6 +135,31 @@ See `docs/02-technical-architecture.md` Section 09 for full schema + scoring cod
 Read SHIPKIT_CONTEXT.md. What's the current build status?
 Then: [specific task for this session]
 ```
+
+## Last Session (2026-04-22) — Session 18
+
+Completed: `apps/web` FixPanel — full implementation. Phase 4 FixPanel done.
+
+Files implemented:
+- `apps/web/src/contexts/UserContext.tsx` — `UserProvider` + `useUserContext` hook. Fetches `/api/user/me` via React Query (staleTime 5min), Zod-validates response via `UserSchema.safeParse`. Exported `UserContext` for test-provider use. Default context: `{ user: null, isLoading: false }`.
+- `apps/web/src/hooks/useUserPlan.ts` — reads from `useUserContext`, returns `user?.plan ?? 'free'`.
+- `apps/web/src/app/providers.tsx` — added `UserProvider` inside `QueryClientProvider`, `Toaster` moved inside `UserProvider`.
+- `apps/web/src/components/report/fix/ConfidenceBadge.tsx` — green pill "Ready to Apply" (≥ 0.8) / amber "Needs Review" (< 0.8).
+- `apps/web/src/components/report/fix/DiffViewer.tsx` — unified diff renderer, +/- line coloring (exempts +++/--- headers), line numbers, scrollable > 20 lines, `maxLines` prop for preview.
+- `apps/web/src/components/report/fix/ApplyFixButton.tsx` — POST `/api/v1/fix/apply`, invalidates `scanIssues` + `scan` queries on success, toast on error, loading state.
+- `apps/web/src/components/report/fix/LockedFixPanel.tsx` — free-user view: first 3 diff lines visible, rest blurred (`filter: blur(4px)` + `data-testid="blurred-lines"`), two upgrade CTAs linking to `/pricing?intent=fix&scanId=:id&plan=one_time|pro`.
+- `apps/web/src/components/report/fix/UnlockedFixPanel.tsx` — paid-user view: full diff, amber warnings callout, blue additional-steps callout, ApplyFixButton, optional DismissButton.
+- `apps/web/src/components/report/fix/FixPanel.tsx` — orchestrator: `useUserPlan()` → free → `LockedFixPanel`, else → `UnlockedFixPanel`.
+- `packages/types/src/fix.ts` — added optional `id?: string` field to `GeneratedFixSchema` (DB row UUID for apply endpoint; falls back to `issueId` until worker returns it).
+- Updated: `IssueCard.tsx` (accepts `fix?: GeneratedFix`, `scanId?: string`), `IssueList.tsx` (builds `issueId→fix` Map via `useMemo`, threads to IssueCard), `apps/web/src/app/scan/[id]/page.tsx` (passes `scan.fixes` + `scanId` to IssueList).
+
+Tests: 51 web tests pass (9 new FixPanel tests + 42 existing). All packages: `pnpm test` passes.
+
+Key decisions:
+- `UserContext` exported (not just `useUserContext`) to allow direct Provider use in tests without mocking the hook
+- `fix.id ?? fix.issueId` used as `fixId` in `ApplyFixButton` — `GeneratedFixSchema` now has optional `id`; worker will need to return it in `ScanResult.fixes` to resolve the mismatch fully
+- `LockedFixPanel` blurs only lines AFTER the first 3 (not the visible preview lines) — matching the "honest preview" design rule from the UI spec
+- Proxy route concern for `/api/v1/fix/apply` noted — same pre-existing pattern as `fetchScan` in page.tsx; both assume Next.js rewrites or same-origin dev setup
 
 ## Last Session (2026-04-22) — Session 17
 

@@ -222,6 +222,8 @@ function ReportPageInner({ params }: PageProps) {
           <div className="mt-4">
             <IssueList
               issues={filteredIssues}
+              fixes={scan.fixes}
+              scanId={scanId}
               repoUrl={scan.repoUrl}
               expandedIds={expandedIds}
               onToggle={handleToggle}

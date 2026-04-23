@@ -2,13 +2,17 @@
 
 import * as React from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import type { Issue } from '@shipkit/types';
+import type { Issue, GeneratedFix } from '@shipkit/types';
 import { SeverityBadge } from './SeverityBadge';
 import { FileLocation } from './FileLocation';
-import { FixPanel } from './FixPanel';
+import { FixPanel } from './fix/FixPanel';
 
 interface Props {
   issue: Issue;
+  /** GeneratedFix for this issue, if one exists */
+  fix?: GeneratedFix;
+  /** UUID of the parent scan — required when fix is provided */
+  scanId?: string;
   repoUrl?: string;
   isExpanded: boolean;
   onToggle: () => void;
@@ -24,7 +28,7 @@ interface Props {
  * @param onFlagFalsePositive Callback triggered when user clicks "Flag as false positive"
  * @returns Issue card element
  */
-export function IssueCard({ issue, repoUrl, isExpanded, onToggle, onFlagFalsePositive }: Props) {
+export function IssueCard({ issue, fix, scanId, repoUrl, isExpanded, onToggle, onFlagFalsePositive }: Props) {
   return (
     <div className="mb-2 rounded-lg border border-slate-200 bg-white transition-shadow hover:shadow-sm">
       {/* Header — always visible */}
@@ -50,7 +54,11 @@ export function IssueCard({ issue, repoUrl, isExpanded, onToggle, onFlagFalsePos
         <div className="border-t border-slate-100 p-4 pt-3">
           <p className="text-sm text-slate-600">{issue.description}</p>
 
-          {issue.fixable && <FixPanel issueId={issue.id} />}
+          {issue.fixable && fix && scanId && (
+            <div className="mt-3">
+              <FixPanel fix={fix} scanId={scanId} />
+            </div>
+          )}
 
           <div className="mt-3 flex justify-end">
             <button

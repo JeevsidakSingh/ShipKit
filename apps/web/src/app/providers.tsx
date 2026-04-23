@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Toaster } from 'sonner';
+import { UserProvider } from '@/contexts/UserContext';
 
 /**
  * Client-side providers wrapper. Keeps layout.tsx a server component.
@@ -24,8 +25,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
-      <Toaster position="top-right" richColors />
+      <UserProvider>
+        {children}
+        <Toaster position="top-right" richColors />
+      </UserProvider>
     </QueryClientProvider>
   );
 }

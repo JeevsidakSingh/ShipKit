@@ -1,9 +1,13 @@
 import * as React from 'react';
-import type { Issue, Severity } from '@shipkit/types';
+import type { Issue, GeneratedFix, Severity } from '@shipkit/types';
 import { IssueCard } from './IssueCard';
 
 interface Props {
   issues: Issue[];
+  /** All fixes for the scan, keyed by issueId */
+  fixes?: GeneratedFix[];
+  /** UUID of the parent scan — forwarded to FixPanel */
+  scanId?: string;
   repoUrl?: string;
   expandedIds: Set<string>;
   onToggle: (id: string) => void;
@@ -27,7 +31,14 @@ const SEVERITY_ORDER: Record<Severity, number> = {
  * @param onFlagFalsePositive Callback when the false-positive flag is triggered for an issue
  * @returns Ordered list of issue cards, or an empty-state message
  */
-export function IssueList({ issues, repoUrl, expandedIds, onToggle, onFlagFalsePositive }: Props) {
+export function IssueList({ issues, fixes, scanId, repoUrl, expandedIds, onToggle, onFlagFalsePositive }: Props) {
+  const fixByIssueId = React.useMemo(() => {
+    const map = new Map<string, GeneratedFix>();
+    for (const fix of fixes ?? []) {
+      map.set(fix.issueId, fix);
+    }
+    return map;
+  }, [fixes]);
   if (issues.length === 0) {
     return (
       <div className="flex items-center justify-center py-16 text-sm text-slate-500">
@@ -48,6 +59,8 @@ export function IssueList({ issues, repoUrl, expandedIds, onToggle, onFlagFalseP
         <IssueCard
           key={issue.id}
           issue={issue}
+          fix={fixByIssueId.get(issue.id)}
+          scanId={scanId}
           repoUrl={repoUrl}
           isExpanded={expandedIds.has(issue.id)}
           onToggle={() => onToggle(issue.id)}
