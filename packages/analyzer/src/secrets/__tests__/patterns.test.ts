@@ -265,7 +265,7 @@ describe('SECRET_PATTERNS', () => {
   describe('twilio-account-sid', () => {
     it('matches a Twilio Account SID (AC + 32 hex)', () => {
       const { regex } = getPattern('twilio-account-sid');
-      expect(regex.test('twilio_sid_placeholder_tests')).toBe(true);
+      expect(regex.test(`AC${'a'.repeat(16)}${'0'.repeat(16)}`)).toBe(true);
     });
     it('does not match a too-short value', () => {
       const { regex } = getPattern('twilio-account-sid');
