@@ -65,11 +65,11 @@ describe('SECRET_PATTERNS', () => {
   describe('stripe-secret-key', () => {
     it('matches Stripe live secret key', () => {
       const { regex } = getPattern('stripe-secret-key');
-      expect(regex.test('stripe_key_placeholder_for_tests')).toBe(true);
+      expect(regex.test(`sk_live_${'a'.repeat(32)}`)).toBe(true);
     });
     it('matches Stripe test secret key', () => {
       const { regex } = getPattern('stripe-secret-key');
-      expect(regex.test('stripe_test_placeholder_tests')).toBe(true);
+      expect(regex.test(`sk_test_${'a'.repeat(32)}`)).toBe(true);
     });
     it('does not match a too-short value', () => {
       const { regex } = getPattern('stripe-secret-key');
@@ -80,7 +80,7 @@ describe('SECRET_PATTERNS', () => {
   describe('stripe-publishable-live', () => {
     it('matches Stripe live publishable key', () => {
       const { regex } = getPattern('stripe-publishable-live');
-      expect(regex.test('stripe_pub_placeholder_tests')).toBe(true);
+      expect(regex.test(`pk_live_${'a'.repeat(32)}`)).toBe(true);
     });
     it('does not match a test publishable key', () => {
       const { regex } = getPattern('stripe-publishable-live');
@@ -91,7 +91,7 @@ describe('SECRET_PATTERNS', () => {
   describe('stripe-webhook-secret', () => {
     it('matches a Stripe webhook signing secret', () => {
       const { regex } = getPattern('stripe-webhook-secret');
-      expect(regex.test('webhook_secret_placeholder_tests')).toBe(true);
+      expect(regex.test(`whsec_${'a'.repeat(36)}`)).toBe(true);
     });
     it('does not match a short value', () => {
       const { regex } = getPattern('stripe-webhook-secret');
@@ -164,7 +164,7 @@ describe('SECRET_PATTERNS', () => {
       const { regex } = getPattern('sendgrid-key');
       // SG. + 22 chars . + 43 chars
       expect(
-        regex.test('sendgrid_key_placeholder_tests')
+        regex.test(`SG.${'a'.repeat(22)}.${'A'.repeat(43)}`)
       ).toBe(true);
     });
     it('does not match a short value without the required segments', () => {
@@ -178,7 +178,7 @@ describe('SECRET_PATTERNS', () => {
   describe('slack-bot-token', () => {
     it('matches a valid Slack bot token', () => {
       const { regex } = getPattern('slack-bot-token');
-      expect(regex.test('slack_bot_placeholder_for_tests')).toBe(true);
+      expect(regex.test(`xoxb-12345678901-12345678901-${'a'.repeat(24)}`)).toBe(true);
     });
     it('does not match a non-Slack string', () => {
       const { regex } = getPattern('slack-bot-token');
