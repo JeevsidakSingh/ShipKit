@@ -126,12 +126,8 @@ async function searchForHealthPattern(repoPath: string): Promise<boolean> {
 }
 
 async function grepDir(dirPath: string): Promise<boolean> {
-  let entries: Awaited<ReturnType<typeof fs.readdir>>;
-  try {
-    entries = await fs.readdir(dirPath, { withFileTypes: true });
-  } catch {
-    return false;
-  }
+  const entries = await fs.readdir(dirPath, { withFileTypes: true }).catch(() => null);
+  if (!entries) return false;
 
   for (const entry of entries) {
     if (!entry.isFile()) continue;

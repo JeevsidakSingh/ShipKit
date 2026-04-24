@@ -123,12 +123,8 @@ async function walkSource(
   currentDir: string,
   visitor: (relPath: string, absPath: string) => Promise<void>,
 ): Promise<void> {
-  let entries: Awaited<ReturnType<typeof fs.readdir>>;
-  try {
-    entries = await fs.readdir(currentDir, { withFileTypes: true });
-  } catch {
-    return;
-  }
+  const entries = await fs.readdir(currentDir, { withFileTypes: true }).catch(() => null);
+  if (!entries) return;
 
   await Promise.all(
     entries.map(async (entry) => {
