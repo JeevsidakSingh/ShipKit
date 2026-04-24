@@ -8,7 +8,8 @@ import { fixRouter } from './routes/fix';
 
 export const app: Express = express();
 
-app.use(cors());
+const allowedOrigin = process.env['WEB_ORIGIN'] ?? (process.env['NODE_ENV'] === 'production' ? undefined : '*');
+app.use(cors({ origin: allowedOrigin }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/health', healthRouter);
 app.use('/api/v1/scan', scanRouter);
