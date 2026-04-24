@@ -104,7 +104,7 @@ describe('SECRET_PATTERNS', () => {
   describe('gh-pat', () => {
     it('matches a valid GitHub PAT (ghp_ + 36 alphanumeric)', () => {
       const { regex } = getPattern('gh-pat');
-      expect(regex.test('github_pat_placeholder_tests')).toBe(true);
+      expect(regex.test(`ghp_${'a'.repeat(36)}`)).toBe(true);
     });
     it('does not match a too-short placeholder', () => {
       const { regex } = getPattern('gh-pat');
@@ -119,11 +119,11 @@ describe('SECRET_PATTERNS', () => {
   describe('gh-oauth-token', () => {
     it('matches a GitHub OAuth token', () => {
       const { regex } = getPattern('gh-oauth-token');
-      expect(regex.test('github_oauth_placeholder_tests')).toBe(true);
+      expect(regex.test(`gho_${'a'.repeat(36)}`)).toBe(true);
     });
     it('does not match wrong prefix', () => {
       const { regex } = getPattern('gh-oauth-token');
-      expect(regex.test('github_pat_placeholder_tests')).toBe(false);
+      expect(regex.test(`ghp_${'a'.repeat(36)}`)).toBe(false);
     });
   });
 
@@ -190,7 +190,7 @@ describe('SECRET_PATTERNS', () => {
     it('matches a Slack incoming webhook URL', () => {
       const { regex } = getPattern('slack-webhook');
       expect(
-        regex.test('https://example.com/webhook/placeholder')
+        regex.test(`https://hooks.slack.com/services/T00000000/B00000000/${'X'.repeat(24)}`)
       ).toBe(true);
     });
     it('does not match a generic HTTPS URL', () => {
