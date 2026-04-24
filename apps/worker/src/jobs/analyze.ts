@@ -69,7 +69,7 @@ scanQueue.process('analyze', async (job) => {
   const { scanId } = payload;
 
   try {
-    await updateScanStatus(scanId, 'running');
+    await updateScanStatus(scanId, 'analyzing');
 
     // Step 1+2 (parallel): Run auth and deployment LLM analysis
     const [llmAuthIssues, llmDeploymentIssues] = await Promise.all([

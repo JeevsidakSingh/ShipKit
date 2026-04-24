@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { Router as ExpressRouter } from 'express';
 import { ScanPayloadSchema } from '@shipkit/types';
 import { verifyApiKey } from '../middleware/auth';
 import { checkQuota } from '../middleware/quota';
@@ -6,7 +7,7 @@ import { rateLimit } from '../middleware/rateLimit';
 import { addScanJob } from '../jobs/queue';
 import { createScan, getScan, getScansByUser, getIssuesByScan } from '../db/scans';
 
-export const scanRouter = Router();
+export const scanRouter: ExpressRouter = Router();
 
 /**
  * POST /api/v1/scan/analyze

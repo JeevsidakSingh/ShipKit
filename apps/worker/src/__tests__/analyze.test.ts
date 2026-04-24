@@ -115,14 +115,14 @@ describe('analyze job processor', () => {
     });
   });
 
-  it('transitions scan status queued -> running -> complete', async () => {
+  it('transitions scan status queued -> analyzing -> complete', async () => {
     mockComputeScore.mockReturnValue(100);
     const payload = makePayload();
     const handler = getHandler();
 
     await handler({ data: { payload, userId: 'user-1', plan: 'free' } });
 
-    expect(mockUpdateScanStatus).toHaveBeenCalledWith(payload.scanId, 'running');
+    expect(mockUpdateScanStatus).toHaveBeenCalledWith(payload.scanId, 'analyzing');
     expect(mockUpdateScanStatus).toHaveBeenCalledWith(
       payload.scanId,
       'complete',

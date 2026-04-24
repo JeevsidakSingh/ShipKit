@@ -84,17 +84,18 @@ vi.mock('../../config.js', () => ({
 import { runScan } from '../../commands/scan.js';
 
 describe('runScan', () => {
-  let exitMock: ReturnType<typeof vi.spyOn>;
-  let consoleErrorMock: ReturnType<typeof vi.spyOn>;
-  let consoleLogMock: ReturnType<typeof vi.spyOn>;
+  // Use vi.Mock type to avoid strict MockInstance generic conflicts
+  let exitMock: { mock: { calls: unknown[][] }; mockRestore: () => void };
+  let consoleErrorMock: { mock: { calls: unknown[][] }; mockRestore: () => void };
+  let consoleLogMock: { mock: { calls: unknown[][] }; mockRestore: () => void };
 
   beforeEach(() => {
     // Prevent process.exit from actually exiting; capture code instead
-    exitMock = vi.spyOn(process, 'exit').mockImplementation((code?: number | string) => {
-      throw new Error(`process.exit(${code ?? 0})`);
-    });
-    consoleErrorMock = vi.spyOn(console, 'error').mockImplementation(() => {});
-    consoleLogMock = vi.spyOn(console, 'log').mockImplementation(() => {});
+    exitMock = vi.spyOn(process, 'exit').mockImplementation(
+      (code?: string | number | null) => { throw new Error(`process.exit(${code ?? 0})`); }
+    ) as unknown as typeof exitMock;
+    consoleErrorMock = vi.spyOn(console, 'error').mockImplementation(() => {}) as unknown as typeof consoleErrorMock;
+    consoleLogMock = vi.spyOn(console, 'log').mockImplementation(() => {}) as unknown as typeof consoleLogMock;
   });
 
   afterEach(() => {

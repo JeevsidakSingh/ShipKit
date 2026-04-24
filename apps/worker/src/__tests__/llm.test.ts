@@ -66,7 +66,7 @@ describe('parseLLMResponse', () => {
     const raw = JSON.stringify({ issues: [{ id: 1 }, { id: 2 }] });
     const result = parseLLMResponse(raw, SimpleSchema);
     expect(result.issues).toHaveLength(2);
-    expect(result.issues[0].id).toBe(1);
+    expect(result.issues[0]!.id).toBe(1);
   });
 
   it('returns empty issues on invalid JSON without throwing', () => {
@@ -79,13 +79,13 @@ describe('parseLLMResponse', () => {
   it('strips ```json markdown fences before parsing', () => {
     const raw = '```json\n{"issues":[{"id":99}]}\n```';
     const result = parseLLMResponse(raw, SimpleSchema);
-    expect(result.issues[0].id).toBe(99);
+    expect(result.issues[0]!.id).toBe(99);
   });
 
   it('strips plain ``` fences before parsing', () => {
     const raw = '```\n{"issues":[{"id":42}]}\n```';
     const result = parseLLMResponse(raw, SimpleSchema);
-    expect(result.issues[0].id).toBe(42);
+    expect(result.issues[0]!.id).toBe(42);
   });
 
   it('returns empty issues when JSON parses but fails Zod validation', () => {
@@ -149,7 +149,7 @@ describe('analyzeAuth', () => {
 
     const issues = await analyzeAuth(makePayload());
     expect(issues).toHaveLength(1);
-    expect(issues[0].confidence).toBe(0.9);
+    expect(issues[0]!.confidence).toBe(0.9);
   });
 
   it('returns empty array when LLM returns no issues', async () => {
@@ -240,7 +240,7 @@ describe('analyzeDeployment', () => {
 
     const issues = await analyzeDeployment(makePayload());
     expect(issues).toHaveLength(1);
-    expect(issues[0].confidence).toBe(0.9);
+    expect(issues[0]!.confidence).toBe(0.9);
   });
 
   it('returns empty array when LLM returns no issues', async () => {

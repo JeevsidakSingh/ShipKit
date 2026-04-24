@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { Router as ExpressRouter } from 'express';
 import { z } from 'zod';
 import { verifyApiKey } from '../middleware/auth';
 import { getScan } from '../db/scans';
@@ -6,7 +7,7 @@ import { getIssuesByIds, persistFix, markFixApplied } from '../db/fixes';
 import { generateFix } from '../llm/fix';
 import type { Issue } from '@shipkit/types';
 
-export const fixRouter = Router();
+export const fixRouter: ExpressRouter = Router();
 
 const GenerateFixBodySchema = z.object({
   scanId: z.string().uuid(),
